@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Desert Data Lab(s) · did you mean…</title>
+<meta name="description" content="You drifted to desertdatalab.com (no s). Tap the core for the main site, or pick any project orbiting it: the NEON explorer suite, the Driver Cascade, EcoPlot, the Big 12 Girth Index, and more.">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Desert Data Lab(s) · did you mean…">
+<meta property="og:description" content="A little galaxy of Desert Data Labs projects. Tap the core for the main site, or pick any world orbiting it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b1733'/%3E%3Cpath d='M50 14 L64 30 L50 46 L36 30 Z' fill='none' stroke='%235fb56a' stroke-width='5'/%3E%3Cline x1='50' y1='46' x2='50' y2='86' stroke='%235fb56a' stroke-width='5'/%3E%3Ccircle cx='50' cy='62' r='7' fill='%235eead4'/%3E%3Cline x1='34' y1='86' x2='66' y2='86' stroke='%235fb56a' stroke-width='5'/%3E%3C/svg%3E">
+
+<!-- promote to JS layout before paint so there is no flash of the fallback list -->
+<script>document.documentElement.className += ' js';</script>
+
+<style>
+  :root{
+    --bg-0:#070d1f; --bg-1:#0b1733; --bg-2:#0e1d40;
+    --teal:#2dd4bf; --teal-bright:#5eead4; --teal-rgb:45,212,191;
+    --coral:#fb8a7e; --coral-rgb:251,138,126;
+    --gold:#e9c46a; --gold-rgb:233,196,106;
+    --leaf:#5fb56a;
+    --ink:#eaf2ff; --dim:#8ea2c4;
+    --mono: ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+    --sans: ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg-0); color:var(--ink); font-family:var(--sans);
+    overflow:hidden; -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- desert-night sky ---------- */
+  .sky{position:fixed; inset:0; z-index:0; overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 50% -10%, var(--bg-2), transparent 60%),
+      radial-gradient(140% 120% at 50% 120%, #14245a 0%, var(--bg-1) 45%, var(--bg-0) 100%);
+  }
+  /* layered faint stars (pure CSS) */
+  .sky::before, .sky::after{
+    content:""; position:absolute; inset:-50%;
+    background-repeat:repeat;
+    background-image:
+      radial-gradient(1.4px 1.4px at 20px 30px, rgba(255,255,255,.55), transparent),
+      radial-gradient(1.2px 1.2px at 140px 80px, rgba(180,220,255,.5), transparent),
+      radial-gradient(1.6px 1.6px at 90px 160px, rgba(255,255,255,.4), transparent),
+      radial-gradient(1px 1px at 200px 120px, rgba(255,255,255,.5), transparent);
+    background-size:240px 240px;
+    opacity:.5;
+    animation:drift 120s linear infinite;
+  }
+  .sky::after{background-size:360px 360px; opacity:.3; animation-duration:200s; animation-direction:reverse;}
+  @keyframes drift{to{transform:translateY(240px)}}
+
+  /* faint saguaro silhouettes on the horizon */
+  .horizon{position:fixed; left:0; right:0; bottom:0; height:34vh; z-index:1; pointer-events:none;
+    opacity:.5;
+    background:radial-gradient(120% 100% at 50% 120%, rgba(95,181,106,.10), transparent 60%);}
+  .saguaro{position:fixed; bottom:-2px; z-index:1; pointer-events:none; opacity:.28;
+    filter:drop-shadow(0 0 12px rgba(95,181,106,.25));}
+  .saguaro.l{left:4vw; height:26vh}
+  .saguaro.r{right:6vw; height:20vh}
+  .saguaro path{fill:none; stroke:var(--leaf); stroke-width:6; stroke-linecap:round}
+
+  /* ---------- chrome (header + hint) ---------- */
+  .top{position:fixed; top:max(18px,4vh); left:0; right:0; z-index:5; text-align:center; padding:0 16px; pointer-events:none;}
+  .didyou{font-family:var(--mono); font-size:clamp(.8rem,2.4vw,1.05rem); letter-spacing:.32em;
+    text-transform:lowercase; color:var(--dim);}
+  .didyou b{color:var(--teal-bright); font-weight:600;}
+  .blink{color:var(--coral); animation:blink 1.2s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .hint{position:fixed; left:0; right:0; bottom:max(16px,3.2vh); z-index:5; text-align:center;
+    padding:0 18px; pointer-events:none;}
+  .readout{min-height:1.4em; font-size:clamp(.86rem,2.3vw,1.05rem); font-weight:600; color:var(--teal-bright);
+    transition:color .2s ease;}
+  .readout .go{color:var(--coral)}
+  .sub{margin-top:.35rem; font-size:.78rem; color:var(--dim); font-family:var(--mono); letter-spacing:.06em;}
+
+  /* ---------- the galaxy ---------- */
+  .galaxy{position:fixed; inset:0; z-index:3; isolation:isolate;}
+  .rings{position:absolute; inset:0; margin:auto; z-index:2; pointer-events:none; overflow:visible; opacity:.5;}
+  .rings circle{fill:none; stroke:rgba(var(--teal-rgb),.13); stroke-width:1;}
+
+  /* ----- core ----- */
+  .core{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    z-index:6; width:var(--core,150px); height:var(--core,150px);
+    display:grid; place-items:center; border-radius:50%;
+    text-decoration:none; color:var(--ink); cursor:pointer;
+    --core:clamp(118px,20vmin,176px);
+    background:radial-gradient(circle at 42% 36%, #ffd9a8 0%, var(--coral) 30%, #b8472f 78%, #6b1e12 100%);
+    border:2px solid rgba(255,224,178,.7);
+    box-shadow:0 0 0 8px rgba(var(--coral-rgb),.08), 0 0 60px 6px rgba(var(--coral-rgb),.45),
+      0 0 130px 18px rgba(var(--coral-rgb),.28), inset 0 0 40px rgba(255,200,140,.5);
+    animation:corepulse 4.2s ease-in-out infinite;
+  }
+  @keyframes corepulse{
+    0%,100%{box-shadow:0 0 0 8px rgba(var(--coral-rgb),.08), 0 0 60px 6px rgba(var(--coral-rgb),.45), 0 0 130px 18px rgba(var(--coral-rgb),.28), inset 0 0 40px rgba(255,200,140,.5);}
+    50%{box-shadow:0 0 0 14px rgba(var(--coral-rgb),.04), 0 0 80px 10px rgba(var(--coral-rgb),.6), 0 0 170px 26px rgba(var(--coral-rgb),.34), inset 0 0 46px rgba(255,210,150,.6);}
+  }
+  .core:hover,.core:focus-visible{outline:none; transform:translate(-50%,-50%) scale(1.05);}
+  .core .glyph{width:54%; height:54%; overflow:visible}
+  .core .glyph .stroke{stroke:#0b1733; stroke-width:6; stroke-linecap:round; fill:none; opacity:.85}
+  .core .glyph .diamond{stroke:#10243a; stroke-width:6; fill:rgba(255,240,220,.18)}
+  .core .glyph .pupil{fill:#0b1733; transition:transform .12s ease-out}
+  .core .corelabel{position:absolute; top:calc(100% + 12px); left:50%; transform:translateX(-50%);
+    white-space:nowrap; font-weight:800; font-size:clamp(.92rem,2.5vw,1.15rem); color:#fff;
+    text-shadow:0 2px 16px rgba(0,0,0,.7), 0 0 22px rgba(var(--coral-rgb),.5); letter-spacing:.01em;}
+  .core .corelabel small{display:block; font-weight:600; font-size:.7em; color:var(--gold); letter-spacing:.12em;
+    text-transform:uppercase; margin-top:.2rem; opacity:.95;}
+
+  /* ----- orbiting worlds ----- */
+  .ball{
+    position:absolute; left:0; top:0; z-index:4; text-decoration:none; color:var(--ink);
+    transform:translate(calc(var(--x,0px) - 50%), calc(var(--y,0px) - 50%));
+    --size:clamp(46px,9vmin,86px);
+    --c:var(--teal); --c-rgb:var(--teal-rgb);
+  }
+  .ball[data-cat="cascade"]{--c:var(--coral); --c-rgb:var(--coral-rgb);}
+  .ball[data-cat="app"]{--c:var(--gold); --c-rgb:var(--gold-rgb);}
+  html.js .ball{opacity:0;}            /* faded in by the intro */
+  .galaxy.landed .ball{opacity:1;}
+
+  .orb{
+    display:block; width:var(--size); height:var(--size); border-radius:50%;
+    background:radial-gradient(circle at 38% 32%, rgba(255,255,255,.92) 0%, var(--c) 36%, rgba(var(--c-rgb),.35) 72%, rgba(8,16,34,.85) 100%);
+    border:1.5px solid rgba(var(--c-rgb),.6);
+    box-shadow:0 0 16px rgba(var(--c-rgb),.4), inset 0 0 14px rgba(255,255,255,.18);
+    transition:transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, border-color .22s ease;
+  }
+  .galaxy.landed .orb{animation:bob 6s ease-in-out infinite; animation-delay:calc(var(--i,0) * -0.42s);}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+  .ball:hover, .ball:focus-visible{outline:none; z-index:9;}
+  .ball:hover .orb, .ball:focus-visible .orb{
+    transform:scale(1.22);
+    border-color:#fff;
+    box-shadow:0 0 30px rgba(var(--c-rgb),.8), 0 0 60px rgba(var(--c-rgb),.4), inset 0 0 18px rgba(255,255,255,.3);
+  }
+
+  .tag{
+    position:absolute; left:50%; top:calc(100% + 7px); transform:translateX(-50%);
+    white-space:nowrap; font-size:.72rem; font-weight:600; letter-spacing:.01em;
+    color:var(--ink); background:rgba(8,16,34,.72); border:1px solid rgba(var(--c-rgb),.4);
+    padding:.16rem .5rem; border-radius:999px; opacity:0; pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease; text-shadow:0 1px 6px rgba(0,0,0,.6);
+  }
+  .ball:hover .tag, .ball:focus-visible .tag{opacity:1; transform:translateX(-50%) translateY(2px);}
+  .ball[data-new]::after{           /* a tiny "new" sparkle on the freshest worlds */
+    content:""; position:absolute; top:2%; right:2%; width:8px; height:8px; border-radius:50%;
+    background:var(--teal-bright); box-shadow:0 0 10px var(--teal-bright);
+    animation:twinkle 2.6s ease-in-out infinite;
+  }
+  @keyframes twinkle{0%,100%{opacity:.4; transform:scale(.7)}50%{opacity:1; transform:scale(1.1)}}
+
+  /* touch devices have no hover: keep the labels visible */
+  @media (hover:none){
+    .tag{opacity:.9; font-size:.66rem;}
+  }
+
+  /* ---------- click-to-launch warp (plays, then navigates) ----------
+     A normal click on a world (or the core) flares it, rings a shockwave,
+     drops the rest of the galaxy away, and zooms into the chosen world
+     before navigating in the same tab. cmd/ctrl-click still opens a new tab. */
+  .flash{position:fixed; inset:0; z-index:70; pointer-events:none; opacity:0;
+    background:radial-gradient(circle at var(--fx,50%) var(--fy,50%), #ffffff, rgba(94,234,212,.45) 32%, transparent 70%);}
+  body.warping .flash{opacity:1; transition:opacity .55s ease .22s;}
+
+  .shock{position:fixed; z-index:66; pointer-events:none; width:56px; height:56px; border-radius:50%;
+    border:2px solid rgba(var(--c-rgb,45,212,191),.9);
+    box-shadow:0 0 26px rgba(var(--c-rgb,45,212,191),.7), inset 0 0 20px rgba(var(--c-rgb,45,212,191),.5);
+    transform:translate(-50%,-50%) scale(.2); opacity:.9; animation:shockwave .62s ease-out forwards;}
+  @keyframes shockwave{to{transform:translate(-50%,-50%) scale(12); opacity:0;}}
+
+  body.warping .ball:not(.launching){opacity:0 !important; transition:opacity .3s ease;}
+  body.warping .rings, body.warping .top, body.warping .hint{opacity:0; transition:opacity .3s ease;}
+  body.warping .core{opacity:.12; transform:translate(-50%,-50%) scale(.5);
+    transition:opacity .5s ease, transform .5s ease;}
+
+  .ball.launching{z-index:60 !important;}
+  .ball.launching .tag{opacity:0 !important;}
+  .ball.launching .orb{
+    animation:none !important;
+    transform:scale(26);
+    background:radial-gradient(circle at 50% 50%, #fff 0%, var(--c) 38%, rgba(var(--c-rgb),.55) 100%);
+    border-color:transparent;
+    box-shadow:0 0 140px 70px rgba(var(--c-rgb),.7);
+    transition:transform .72s cubic-bezier(.55,0,.85,.5), background .6s ease, box-shadow .6s ease;
+  }
+
+  /* the core can launch too (to the main site): override the dim, zoom in */
+  body.warping .core.launching{
+    opacity:1;
+    transform:translate(-50%,-50%) scale(22);
+    box-shadow:0 0 160px 90px rgba(var(--coral-rgb),.7);
+    transition:transform .72s cubic-bezier(.55,0,.85,.5), box-shadow .6s ease;
+  }
+
+  /* =========================================================
+     NO-JS / fallback: a plain readable list of every destination
+     (html.js is added in <head>, so this only shows with JS off)
+     ========================================================= */
+  html:not(.js) body{overflow:auto;}
+  html:not(.js) .galaxy{position:static; padding:96px 18px 60px; }
+  html:not(.js) .rings, html:not(.js) .core .glyph .pupil{display:none;}
+  html:not(.js) .core{position:static; transform:none; margin:0 auto 1.5rem; animation:none;}
+  html:not(.js) .ball{position:static; transform:none; opacity:1; display:inline-flex; align-items:center; gap:.5rem; margin:.3rem;}
+  html:not(.js) .orb{width:18px; height:18px;}
+  html:not(.js) .tag{position:static; transform:none; opacity:1; border:none; background:none; padding:0; font-size:.95rem;}
+  html:not(.js) .ball{flex-direction:row;}
+  html:not(.js) .core .corelabel{position:static; transform:none;}
+
+  /* =========================================================
+     REDUCED MOTION: no drift, pulse, bob, spin-in; just placed worlds
+     ========================================================= */
+  @media (prefers-reduced-motion:reduce){
+    .sky::before,.sky::after{animation:none}
+    .core{animation:none}
+    .galaxy.landed .orb{animation:none}
+    .ball[data-new]::after{animation:none}
+    .blink{animation:none}
+    .flash,.shock{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="sky" aria-hidden="true"></div>
+<div class="horizon" aria-hidden="true"></div>
+<svg class="saguaro l" viewBox="0 0 60 200" aria-hidden="true"><path d="M30 200 V70 M30 120 C30 96 12 96 12 116 V140 M30 100 C30 78 48 78 48 96 V120"/></svg>
+<svg class="saguaro r" viewBox="0 0 60 200" aria-hidden="true"><path d="M30 200 V84 M30 130 C30 108 14 108 14 126 V150"/></svg>
+
+<header class="top">
+  <div class="didyou">did you mean <b>desertdatalab&#8203;<span class="blink">s</span></b>&#8202;?</div>
+</header>
+
+<main class="galaxy" id="galaxy" aria-label="Desert Data Labs project galaxy">
+  <svg class="rings" viewBox="-500 -500 1000 1000" aria-hidden="true">
+    <circle r="150"/><circle r="250"/><circle r="350"/><circle r="440"/>
+  </svg>
+
+  <!-- THE CORE: the main site -->
+  <a class="core" id="core" href="https://desertdatalabs.com/" aria-label="Desert Data Labs, the main site">
+    <svg class="glyph" viewBox="0 0 100 100" aria-hidden="true">
+      <path class="diamond" d="M50 12 L66 30 L50 48 L34 30 Z"/>
+      <line class="stroke" x1="50" y1="48" x2="50" y2="86"/>
+      <line class="stroke" x1="34" y1="86" x2="66" y2="86"/>
+      <circle class="pupil" id="pupil" cx="50" cy="63" r="7.5"/>
+    </svg>
+    <span class="corelabel">Desert Data Lab(s)<small>the main site &rarr;</small></span>
+  </a>
+
+  <!-- ORBITING WORLDS: newest first (DOM order = recency = closest to the core).
+       Each is a real link, so the no-JS fallback is a usable list. -->
+  <a class="ball" data-cat="cascade" data-new href="https://tgilbert14.github.io/NEON-Driver-Cascade/" aria-label="NEON Driver Cascade, the capstone synthesis"><span class="orb"></span><span class="tag">NEON Driver Cascade</span></a>
+  <a class="ball" data-cat="neon" data-new href="https://tgilbert14.github.io/NEON-Small-Mammal-Tracker-App/" aria-label="NEON Small Mammal Tracker"><span class="orb"></span><span class="tag">Small Mammals</span></a>
+  <a class="ball" data-cat="neon" data-new href="https://tgilbert14.github.io/NEON-Breeding-Birds/" aria-label="NEON Breeding Birds"><span class="orb"></span><span class="tag">Breeding Birds</span></a>
+  <a class="ball" data-cat="neon" data-new href="https://tgilbert14.github.io/NEON-Ground-Beetle-Tracker/" aria-label="NEON Ground Beetle Tracker"><span class="orb"></span><span class="tag">Ground Beetles</span></a>
+  <a class="ball" data-cat="neon" data-new href="https://tgilbert14.github.io/NEON-Plant-Diversity/" aria-label="NEON Plant Diversity"><span class="orb"></span><span class="tag">Plant Diversity</span></a>
+  <a class="ball" data-cat="neon" data-new href="https://tgilbert14.github.io/NEON-Plant-Phenology-Explorer/" aria-label="NEON Plant Phenology"><span class="orb"></span><span class="tag">Plant Phenology</span></a>
+  <a class="ball" data-cat="neon" data-new href="https://tgilbert14.github.io/NEON-Vegetation-Structure-Explorer/" aria-label="NEON Vegetation Structure"><span class="orb"></span><span class="tag">Vegetation Structure</span></a>
+  <a class="ball" data-cat="neon" data-new href="https://tgilbert14.github.io/NEON-WaterChemistry-Analyte-Viewer-App/" aria-label="NEON Water Chemistry"><span class="orb"></span><span class="tag">Water Chemistry</span></a>
+  <a class="ball" data-cat="app" href="https://app.desertdatacollection.com/" aria-label="EcoPlot Mobile field data app"><span class="orb"></span><span class="tag">EcoPlot Mobile</span></a>
+  <a class="ball" data-cat="app" href="https://girthindex.desertdatalab.com/" aria-label="Big 12 Girth Index"><span class="orb"></span><span class="tag">Big 12 Girth Index</span></a>
+  <a class="ball" data-cat="app" href="https://019ecc91-3c6c-bee2-f824-0ea23fc60ac6.share.connect.posit.cloud/" aria-label="Plants In Movies"><span class="orb"></span><span class="tag">Plants In Movies</span></a>
+  <a class="ball" data-cat="app" href="https://github.com/tgilbert14/VGS-Batch-Importer-App" aria-label="VGS Batch Importer"><span class="orb"></span><span class="tag">VGS Batch Importer</span></a>
+  <a class="ball" data-cat="app" href="https://tgilbert14.github.io/timothy-gilbert-portfolio/" aria-label="Tim Gilbert portfolio"><span class="orb"></span><span class="tag">Founder portfolio</span></a>
+</main>
+
+<footer class="hint">
+  <div class="readout" id="readout" aria-live="polite">tap the <span class="go">core</span> for the main site</div>
+  <div class="sub">you drifted to desertdatalab.com &middot; no s &middot; the newest worlds orbit closest</div>
+</footer>
+
+<div class="flash" id="flash" aria-hidden="true"></div>
+
+<script>
+(function(){
+  "use strict";
+  var galaxy = document.getElementById('galaxy');
+  var core = document.getElementById('core');
+  var pupil = document.getElementById('pupil');
+  var readout = document.getElementById('readout');
+  var balls = Array.prototype.slice.call(galaxy.querySelectorAll('.ball'));
+  if(!balls.length) return;
+
+  var GOLDEN = 137.50776 * Math.PI / 180;     // golden angle, radians
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cx = 0, cy = 0;
+
+  // index each ball (drives size + bob stagger), then compute its phyllotaxis target
+  balls.forEach(function(b, i){ b.style.setProperty('--i', i); b._i = i; });
+
+  function layout(){
+    var w = window.innerWidth, h = window.innerHeight;
+    cx = w / 2; cy = h / 2;
+    var unit = Math.min(w, h);
+    var clearance = unit * 0.155;            // first world clears the core
+    var k = unit * 0.092;                     // ring spacing
+    balls.forEach(function(b){
+      b._ang = b._i * GOLDEN;
+      b._rad = clearance + k * Math.sqrt(b._i);
+      // inner worlds a touch larger than outer ones
+      b.style.setProperty('--size', Math.max(40, (unit*0.092) * (1 - b._i*0.028)) + 'px');
+    });
+  }
+
+  function place(b, x, y){
+    b.style.setProperty('--x', x.toFixed(1) + 'px');
+    b.style.setProperty('--y', y.toFixed(1) + 'px');
+  }
+
+  function settle(){
+    balls.forEach(function(b){
+      place(b, cx + b._rad * Math.cos(b._ang), cy + b._rad * Math.sin(b._ang));
+    });
+  }
+
+  layout();
+
+  var landed = false;
+  function land(){
+    if(landed) return;
+    landed = true;
+    settle();
+    balls.forEach(function(b){ b.style.opacity = '1'; });
+    galaxy.classList.add('landed');
+  }
+
+  if(reduce){
+    land();
+  } else {
+    // spin out of the core and decelerate into the spiral
+    var DURATION = 2600, TURNS = 2;
+    var t0 = null;
+    function frame(t){
+      if(landed) return;                       // already settled (or safety fired)
+      if(t0 === null) t0 = t;
+      var p = Math.min(1, (t - t0) / DURATION);
+      var e = 1 - Math.pow(1 - p, 3);          // easeOutCubic
+      var spin = TURNS * 2 * Math.PI * (1 - e);
+      balls.forEach(function(b){
+        var r = b._rad * e, a = b._ang + spin;
+        place(b, cx + r * Math.cos(a), cy + r * Math.sin(a));
+        b.style.opacity = String(Math.min(1, e * 1.5));
+      });
+      if(p < 1) requestAnimationFrame(frame);
+      else land();
+    }
+    requestAnimationFrame(frame);
+    // safety: rAF is paused in a background/hidden tab, so never leave the
+    // worlds stranded at opacity 0 -> a timer settles them no matter what.
+    setTimeout(land, DURATION + 600);
+  }
+
+  // reposition on resize (snap to settled spiral)
+  var rt;
+  window.addEventListener('resize', function(){
+    clearTimeout(rt);
+    rt = setTimeout(function(){ layout(); settle(); }, 120);
+  }, {passive:true});
+
+  // bottom readout + the core eye follows the cursor ("always watching")
+  var DEFAULT = readout.innerHTML;
+  function readoutFor(el){
+    var tag = el.querySelector('.tag');
+    readout.textContent = tag ? tag.textContent : '';
+  }
+  balls.forEach(function(b){
+    b.addEventListener('pointerenter', function(){ readoutFor(b); });
+    b.addEventListener('focus', function(){ readoutFor(b); });
+    b.addEventListener('pointerleave', function(){ readout.innerHTML = DEFAULT; });
+    b.addEventListener('blur', function(){ readout.innerHTML = DEFAULT; });
+  });
+  core.addEventListener('pointerenter', function(){ readout.innerHTML = 'open <span class="go">Desert Data Labs</span>, the main site'; });
+  core.addEventListener('pointerleave', function(){ readout.innerHTML = DEFAULT; });
+
+  if(!reduce && pupil){
+    window.addEventListener('pointermove', function(e){
+      var r = core.getBoundingClientRect();
+      var dx = e.clientX - (r.left + r.width/2);
+      var dy = e.clientY - (r.top + r.height/2);
+      var d = Math.hypot(dx, dy) || 1;
+      var m = Math.min(7, d / 26);
+      pupil.style.transform = 'translate(' + (dx/d*m).toFixed(1) + 'px,' + (dy/d*m).toFixed(1) + 'px)';
+    }, {passive:true});
+  }
+
+  // ---- click-to-launch warp, then navigate (same tab) ----
+  var flash = document.getElementById('flash');
+  var launching = false;
+  function warpTo(el){
+    var href = el.getAttribute('href');
+    if(!href || launching) return;
+    launching = true;
+    var r = el.getBoundingClientRect();
+    var px = r.left + r.width/2, py = r.top + r.height/2;
+    var rgb = (getComputedStyle(el).getPropertyValue('--c-rgb') || '').trim() || '251,138,126';
+    var sh = document.createElement('div');
+    sh.className = 'shock';
+    sh.style.left = px + 'px'; sh.style.top = py + 'px';
+    sh.style.setProperty('--c-rgb', rgb);
+    document.body.appendChild(sh);
+    if(flash && window.innerWidth && window.innerHeight){
+      var fx = px / window.innerWidth * 100, fy = py / window.innerHeight * 100;
+      if(isFinite(fx) && isFinite(fy)){      // else leave the var unset -> CSS falls back to 50%
+        flash.style.setProperty('--fx', fx.toFixed(1) + '%');
+        flash.style.setProperty('--fy', fy.toFixed(1) + '%');
+      }
+    }
+    el.classList.add('launching');
+    document.body.classList.add('warping');
+    setTimeout(function(){ window.location.href = href; }, 720);
+  }
+  function onActivate(e){
+    if(reduce) return;                          // reduced motion: navigate instantly (default)
+    if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; // keep new-tab/window
+    e.preventDefault();
+    warpTo(e.currentTarget);
+  }
+  balls.forEach(function(b){ b.addEventListener('click', onActivate); });
+  if(core) core.addEventListener('click', onActivate);
+})();
+</script>
+</body>
+</html>
